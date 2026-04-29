@@ -13,20 +13,16 @@ on:
         default: ""
         type: string
 
-env:
-  COMMIT_TITLE: ${{ github.event.head_commit.message || github.event.pull_request.title || '' }}
-  ENV_TARGET: ${{ inputs.env_target || vars.ENV_TARGET || '' }}
-
 jobs:
   only-canary:
-    if: ${{ env.ENV_TARGET == 'canary' }}
+    if: "${{ vars.ENV_TARGET == 'canary' || inputs.env_target == 'canary' }}"
     runs-on: ubuntu-latest
     steps:
       - name: Canary check
         run: echo "Hello Only Canary !"
 
   lint:
-    if: "${{ !startsWith(env.COMMIT_TITLE, 'chore: release') }}"
+    if: "${{ !startsWith(github.event.head_commit.message || github.event.pull_request.title || '', 'chore: release') }}"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +36,7 @@ jobs:
         run: npm run lint
 
   unit-test:
-    if: "${{ !startsWith(env.COMMIT_TITLE, 'chore: release') }}"
+    if: "${{ !startsWith(github.event.head_commit.message || github.event.pull_request.title || '', 'chore: release') }}"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,7 +50,7 @@ jobs:
         run: npm test
 
   integration-test:
-    if: "${{ !startsWith(env.COMMIT_TITLE, 'chore: release') }}"
+    if: "${{ !startsWith(github.event.head_commit.message || github.event.pull_request.title || '', 'chore: release') }}"
     needs:
       - unit-test
     runs-on: ubuntu-latest
@@ -72,7 +68,7 @@ jobs:
         run: echo "Hello E2E !"
 
   build:
-    if: "${{ !startsWith(env.COMMIT_TITLE, 'chore: release') }}"
+    if: "${{ !startsWith(github.event.head_commit.message || github.event.pull_request.title || '', 'chore: release') }}"
     needs:
       - lint
       - unit-test
