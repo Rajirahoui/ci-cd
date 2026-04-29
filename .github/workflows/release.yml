@@ -8,7 +8,7 @@ env:
 
 jobs:
   release:
-    if: ${{ github.ref == 'refs/heads/main' && !startsWith(env.COMMIT_TITLE, 'chore: release') }}
+    if: ${{ github.ref == 'refs/heads/main' && startsWith(env.COMMIT_TITLE, 'chore: release') == false }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
