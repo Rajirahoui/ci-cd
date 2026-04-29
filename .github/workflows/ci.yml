@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      env_target:
+        description: "Set to canary to run the canary validation job"
+        required: false
+        default: ""
+        type: string
+
+env:
+  COMMIT_TITLE: ${{ github.event.head_commit.message || github.event.pull_request.title || '' }}
+  ENV_TARGET: ${{ inputs.env_target || vars.ENV_TARGET || '' }}
+
+jobs:
+  only-canary:
+    if: ${{ env.ENV_TARGET == 'canary' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Canary check
+        run: echo "Hello Only Canary !"
+
+  lint:
+    if: ${{ !startsWith(env.COMMIT_TITLE, 'chore: release') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --prefer-offline
+      - name: Lint
+        run: npm run lint
+
+  unit-test:
+    if: ${{ !startsWith(env.COMMIT_TITLE, 'chore: release') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --prefer-offline
+      - name: Unit tests
+        run: npm test
+
+  integration-test:
+    if: ${{ !startsWith(env.COMMIT_TITLE, 'chore: release') }}
+    needs:
+      - unit-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Integration check
+        run: echo "Hello Integration !"
+
+  e2e-test:
+    if: ${{ github.event_name == 'pull_request' }}
+    needs:
+      - integration-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: E2E check
+        run: echo "Hello E2E !"
+
+  build:
+    if: ${{ !startsWith(env.COMMIT_TITLE, 'chore: release') }}
+    needs:
+      - lint
+      - unit-test
+      - integration-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --prefer-offline
+      - name: Build placeholder
+        run: npm pack --dry-run
+
+  deploy:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    needs:
+      - build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy placeholder
+        run: echo "Deploy stage ready for your deployment command"
