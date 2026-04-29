@@ -26,7 +26,7 @@ jobs:
         run: echo "Hello Only Canary !"
 
   lint:
-    if: ${{ !startsWith(env.COMMIT_TITLE, 'chore: release') }}
+    if: "${{ !startsWith(env.COMMIT_TITLE, 'chore: release') }}"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +40,7 @@ jobs:
         run: npm run lint
 
   unit-test:
-    if: ${{ !startsWith(env.COMMIT_TITLE, 'chore: release') }}
+    if: "${{ !startsWith(env.COMMIT_TITLE, 'chore: release') }}"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,7 +54,7 @@ jobs:
         run: npm test
 
   integration-test:
-    if: ${{ !startsWith(env.COMMIT_TITLE, 'chore: release') }}
+    if: "${{ !startsWith(env.COMMIT_TITLE, 'chore: release') }}"
     needs:
       - unit-test
     runs-on: ubuntu-latest
@@ -72,7 +72,7 @@ jobs:
         run: echo "Hello E2E !"
 
   build:
-    if: ${{ !startsWith(env.COMMIT_TITLE, 'chore: release') }}
+    if: "${{ !startsWith(env.COMMIT_TITLE, 'chore: release') }}"
     needs:
       - lint
       - unit-test
